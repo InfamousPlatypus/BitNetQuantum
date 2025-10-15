@@ -137,6 +137,34 @@ There are also two small demo scripts you can run directly from the repo root to
 .\.venv\Scripts\python.exe hello_hybrid.py
 ```
 
+Smoke runner (end-to-end local proof-of-concept)
+----------------------------------------------
+
+To validate the full pipeline locally (BitNet -> A8 -> encoder -> PQC -> simulator) use the smoke runner:
+
+PowerShell:
+
+```powershell
+$env:PYTHONPATH=(Get-Location).Path; .\.venv\Scripts\python.exe tools\run_smoke_quantum.py
+```
+
+Notes:
+- The script will attempt to load BitNet via `load_bitnet_weights`. If no model is found it falls back to a deterministic sample A8 vector.
+- The `BitNetConfig` in `classical_backbone/bitnet_loader.py` controls quantization behavior (method, threshold, per-row vs global). You can modify defaults or pass a config programmatically when calling `load_bitnet_weights`.
+- Environment variables that influence behavior:
+  - `BITNET_A8_THRESHOLD` and `BITNET_A8_EPS` — numerical thresholds used in fallback projections.
+  - `BITNET_GGUF_SEED` — override file-hash-derived seed for deterministic fallback behavior.
+  - `BITNET_LOG_LEVEL` — set to DEBUG/INFO to increase logging verbosity.
+
+Hardware adapters and next steps
+--------------------------------
+
+The repo includes a minimal `quantum_accelerator/backends.py` with a `SimulatorBackend`. To run on real hardware you'll need a vendor adapter (e.g., QiskitRuntime, AWS Braket). The recommended next steps are:
+
+- Implement a vendor adapter that exposes `run_circuit(circuits, shots)` to the hybrid pipeline.
+- Add a secure credentials flow (not stored in repo) and document how to set up providers.
+- Add basic error mitigation / noise-aware compilation before running on real devices.
+
 What is implemented in this workspace (summary):
 
 - Repo scaffolding and README files per directory.

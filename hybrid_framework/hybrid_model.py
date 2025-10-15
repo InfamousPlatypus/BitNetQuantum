@@ -166,3 +166,5 @@ class HybridBitNetQNN:
         num_qutrits = max(1, num_qubits // 2)
         qc = create_pqc_ansatz(prep_circuit, num_qutrits, 1, params)
         return qc
+
+
