@@ -11,7 +11,7 @@ from qutrit_utils import qubit_qutrit_encoder as encoder
 
 
 class QuantumBackend:
-    def run_circuit(self, circuit: Any, shots: int = 1024):
+    def run_circuit(self, circuit: Any, shots: int = 1024, optimization_level: int = 1, seed: int = None):
         raise NotImplementedError()
 
 
@@ -41,7 +41,7 @@ class LocalSimulatorBackend(QuantumBackend):
     def run_circuit(self, circuit: Any, shots: int = 1024):
         if self._sim is None:
             raise RuntimeError('AerSimulator not available. Install qiskit-aer.')
-        from qiskit import transpile
+    from qiskit import transpile
         # Accept a single circuit or list
         if isinstance(circuit, list):
             # Ensure stable experiment names so result.get_counts(name) works
@@ -51,8 +51,8 @@ class LocalSimulatorBackend(QuantumBackend):
                         c.name = f'exp_{i}'
                 except Exception:
                     pass
-            tcs = [self._transpile(c, self._sim) for c in circuit]
-            job = self._sim.run(tcs, shots=shots)
+            tcs = [self._transpile(c, self._sim, optimization_level=optimization_level) for c in circuit]
+            job = self._sim.run(tcs, shots=shots, seed_simulator=seed)
             res = job.result()
             counts_list = []
             for i, c in enumerate(circuit):
@@ -76,8 +76,8 @@ class LocalSimulatorBackend(QuantumBackend):
                         counts = {}
                 counts_list.append(counts)
             return counts_list
-        tc = self._transpile(circuit, self._sim)
-        job = self._sim.run(tc, shots=shots)
+    tc = self._transpile(circuit, self._sim, optimization_level=optimization_level)
+    job = self._sim.run(tc, shots=shots, seed_simulator=seed)
         res = job.result()
         return res.get_counts()
 

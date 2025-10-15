@@ -157,6 +157,11 @@ celerybeat.pid
 # Environments
 .env
 .envrc
+.env.template
+
+# GGUF models (local large model files)
+*.gguf
+ggml-model-i2_s.gguf
 .venv
 env/
 venv/
