@@ -1,0 +1,8 @@
+{
+  "target_qpu_backend": "simulator",
+  "qnn_learning_rate": 0.001,
+  "pqc_num_layers": 2,
+  "bitnet_weights_path": "BitNet",
+  "poc_dataset_path": "nisq_proof_of_concept/data.npy",
+  "pqc_param_count": 8
+}

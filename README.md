@@ -124,4 +124,75 @@ This is the main project execution, combining the classical backbone with the qu
 Bash
 
 # This script initiates the VQA loop, calling the classical backbone and the quantum accelerator iteratively.
-python3 hybrid_framework/fine_tune.py --mode vqa_finetune
+On Windows (PowerShell) using the provided venv:
+
+```powershell
+.\.venv\Scripts\python.exe -m hybrid_framework.fine_tune --config config.json
+```
+
+There are also two small demo scripts you can run directly from the repo root to verify the local Aer simulator path:
+
+```powershell
+.\.venv\Scripts\python.exe hello_fully_quantum.py
+.\.venv\Scripts\python.exe hello_hybrid.py
+```
+
+Smoke runner (end-to-end local proof-of-concept)
+----------------------------------------------
+
+To validate the full pipeline locally (BitNet -> A8 -> encoder -> PQC -> simulator) use the smoke runner:
+
+PowerShell:
+
+```powershell
+$env:PYTHONPATH=(Get-Location).Path; .\.venv\Scripts\python.exe tools\run_smoke_quantum.py
+```
+
+Notes:
+- The script will attempt to load BitNet via `load_bitnet_weights`. If no model is found it falls back to a deterministic sample A8 vector.
+- The `BitNetConfig` in `classical_backbone/bitnet_loader.py` controls quantization behavior (method, threshold, per-row vs global). You can modify defaults or pass a config programmatically when calling `load_bitnet_weights`.
+- Environment variables that influence behavior:
+  - `BITNET_A8_THRESHOLD` and `BITNET_A8_EPS` — numerical thresholds used in fallback projections.
+  - `BITNET_GGUF_SEED` — override file-hash-derived seed for deterministic fallback behavior.
+  - `BITNET_LOG_LEVEL` — set to DEBUG/INFO to increase logging verbosity.
+
+Hardware adapters and next steps
+--------------------------------
+
+The repo includes a minimal `quantum_accelerator/backends.py` with a `SimulatorBackend`. To run on real hardware you'll need a vendor adapter (e.g., QiskitRuntime, AWS Braket). The recommended next steps are:
+
+- Implement a vendor adapter that exposes `run_circuit(circuits, shots)` to the hybrid pipeline.
+- Add a secure credentials flow (not stored in repo) and document how to set up providers.
+- Add basic error mitigation / noise-aware compilation before running on real devices.
+
+What is implemented in this workspace (summary):
+
+- Repo scaffolding and README files per directory.
+- Lightweight `classical_backbone` stubs and a `bitnet_loader` that can import a local `BitNet/` clone.
+- Qutrit encoder/decoder in `qutrit_utils/qubit_qutrit_encoder.py` that maps {-1,0,1} to two-qubit basis states (00,01,10).
+- A shallow PQC ansatz in `quantum_accelerator/qutrit_circuit.py` with configurable layers and parameter counting.
+- A batched parameter-shift VQA optimizer with an Adam-like state in `quantum_accelerator/vqa_optimizer.py`.
+- Hybrid orchestration in `hybrid_framework/` with a `HybridBitNetQNN` class and a Local Aer backend wrapper.
+- Demo runners: `hello_fully_quantum.py`, `hello_hybrid.py`, and `hybrid_framework/fine_tune.py` (tiny training loop).
+
+Known limitations and next steps:
+
+- The `qutrit_gate_emulator.py` SU(3) and two-qutrit decompositions are placeholders and need a full decomposition to qubit gates.
+- The classical BitNet forward (`bitlinear_forward`) is a stub; integrating the real BitNet weights and high-performance quantized kernels is outstanding.
+- Observable mapping and multi-qutrit readout (for multi-output classification) require tuning; current flows use a simple most-frequent readout per sample.
+- IBM runtime/device integration and CI/tests were intentionally left out per project scope.
+
+If you want, I can now:
+
+- Implement a richer ansatz or multi-qutrit observables to produce non-trivial loss dynamics.
+- Wire in a real BitNet forward pass for A8 extraction (needs the BitNet weights or the local clone).
+
+Proceeding work will follow your direction.
+
+Quick setup on Windows PowerShell
+
+Open PowerShell and run:
+
+  .\scripts\create_venv.ps1
+
+This will create a local `.venv` and install the packages listed in `requirements.txt`.

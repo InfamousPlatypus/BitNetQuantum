@@ -1,3 +1,23 @@
+# Virtual environment
+.venv/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+
+# Distribution / packaging
+env/
+build/
+dist/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# Environment file for secrets/config
+.env
+
+# BitNet local clone
+BitNet/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -137,6 +157,11 @@ celerybeat.pid
 # Environments
 .env
 .envrc
+.env.template
+
+# GGUF models (local large model files)
+*.gguf
+ggml-model-i2_s.gguf
 .venv
 env/
 venv/
