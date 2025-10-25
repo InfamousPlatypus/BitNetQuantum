@@ -70,6 +70,8 @@ class SimulatorBackend:
         return results
 
 
+from quantum_accelerator.mitigation import apply_calibration
+
 def simple_error_mitigation(counts: dict) -> dict:
     """A tiny (toy) error mitigation: renormalize counts and return the most-likely assignment.
 
@@ -77,7 +79,8 @@ def simple_error_mitigation(counts: dict) -> dict:
     """
     if not counts:
         return {}
-    total = sum(counts.values())
-    normed = {k: v / total for k, v in counts.items()}
-    return normed
 
+    # Dummy calibration matrix for testing
+    calibration_matrix = np.array([[0.9, 0.1], [0.1, 0.9]])
+    mitigated_counts = apply_calibration(counts, calibration_matrix)
+    return mitigated_counts

@@ -1,13 +1,17 @@
 # Core dependencies
 numpy>=1.23
-# Require Qiskit 1.x or newer so real backends are supported
-qiskit>=1.0
+# Require Qiskit 2.x for latest features and compatibility
+qiskit>=2.0
+qiskit-aer>=0.15.0
 qiskit-ibm-runtime>=0.4.2
-torch>=1.12; platform_system == "Windows"
+torch>=1.12
 pytest
 python-dotenv
-qiskit-aer==0.17.2
+# Add transformers for text generation/tokenization
+transformers>=4.30.0
+sentencepiece>=0.1.99
 
 # Notes:
-# - Qiskit >=1 is requested to ensure compatibility with current real backends.
-# - If you need a narrower pin for your environment, tell me and I'll change it.
+# - Qiskit >=2.0 ensures compatibility with latest quantum backends
+# - transformers provides tokenization and text generation utilities
+# - sentencepiece is needed for BitNet tokenizer compatibility

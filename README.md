@@ -162,8 +162,38 @@ Hardware adapters and next steps
 The repo includes a minimal `quantum_accelerator/backends.py` with a `SimulatorBackend`. To run on real hardware you'll need a vendor adapter (e.g., QiskitRuntime, AWS Braket). The recommended next steps are:
 
 - Implement a vendor adapter that exposes `run_circuit(circuits, shots)` to the hybrid pipeline.
-- Add a secure credentials flow (not stored in repo) and document how to set up providers.
 - Add basic error mitigation / noise-aware compilation before running on real devices.
+
+## Setting up IBM Quantum Credentials
+
+To use the QiskitRuntime adapter, you need to set up your IBM Quantum credentials.
+
+1.  **Install qiskit-ibm-runtime:**
+    ```bash
+    pip install qiskit-ibm-runtime
+    ```
+
+2.  **Get an IBM Quantum API token:**
+    -   Go to the IBM Quantum platform ([https://quantum-computing.ibm.com/](https://quantum-computing.ibm.com/)).
+    -   Log in with your IBMid.
+    -   Go to "My Account" -> "API Tokens" and create a new token.
+
+3.  **Set the environment variables:**
+    -   Set the following environment variables:
+        -   `IBM_API_KEY`: Your IBM Quantum API token.
+        -   `IBM_INSTANCE`: Your IBM Quantum instance (e.g., "ibm-q/open/main").
+        -   `IBM_BACKEND`: The name of the backend you want to use (e.g., "ibm_qasm_simulator").
+
+    -   Example (PowerShell):
+        ```powershell
+        $env:IBM_API_KEY="YOUR_API_TOKEN"
+        $env:IBM_INSTANCE="YOUR_INSTANCE"
+        $env:IBM_BACKEND="ibm_qasm_simulator"
+        ```
+
+4.  **Uncomment the QiskitRuntimeService instantiation** in `quantum_accelerator/adapters.py` and replace `"your_instance"` with your instance.
+
+- Add a secure credentials flow (not stored in repo) and document how to set up providers.
 
 What is implemented in this workspace (summary):
 

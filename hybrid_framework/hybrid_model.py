@@ -38,10 +38,9 @@ class LocalSimulatorBackend(QuantumBackend):
             self._transpile = None
             raise RuntimeError('AerSimulator not available. Install qiskit-aer.') from e
 
-    def run_circuit(self, circuit: Any, shots: int = 1024):
+    def run_circuit(self, circuit: Any, shots: int = 1024, optimization_level: int = 1, seed: int = None):
         if self._sim is None:
             raise RuntimeError('AerSimulator not available. Install qiskit-aer.')
-    from qiskit import transpile
         # Accept a single circuit or list
         if isinstance(circuit, list):
             # Ensure stable experiment names so result.get_counts(name) works
@@ -76,10 +75,11 @@ class LocalSimulatorBackend(QuantumBackend):
                         counts = {}
                 counts_list.append(counts)
             return counts_list
-    tc = self._transpile(circuit, self._sim, optimization_level=optimization_level)
-    job = self._sim.run(tc, shots=shots, seed_simulator=seed)
-        res = job.result()
-        return res.get_counts()
+        else:
+            tc = self._transpile(circuit, self._sim, optimization_level=optimization_level)
+            job = self._sim.run(tc, shots=shots, seed_simulator=seed)
+            res = job.result()
+            return res.get_counts()
 
     # Fallback simulator removed — AerSimulator is required for proper operation.
 
@@ -166,5 +166,3 @@ class HybridBitNetQNN:
         num_qutrits = max(1, num_qubits // 2)
         qc = create_pqc_ansatz(prep_circuit, num_qutrits, 1, params)
         return qc
-
-

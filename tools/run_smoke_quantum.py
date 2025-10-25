@@ -34,8 +34,10 @@ def run_smoke(path: str = None):
     # Ensure shape (N,8)
     a8 = np.atleast_2d(a8)
 
+    from quantum_accelerator.encoder import encode_A8_to_circuits
+
     # Encode into circuits (prep circuits)
-    prep = encode_data_to_qutrits(a8, return_circuits=True)
+    circuits = encode_A8_to_circuits(a8, {})
 
     # Build PQC with zero params (just attach)
     num_qutrits = a8.shape[1]
@@ -43,10 +45,8 @@ def run_smoke(path: str = None):
     param_count = get_param_count(num_qutrits, num_layers)
     params = np.zeros(param_count)
 
-    circuits = []
-    for p in prep:
-        qc = create_pqc_ansatz(p, num_qutrits, num_layers, params)
-        circuits.append(qc)
+    for qc in circuits:
+        qc = create_pqc_ansatz(qc, num_qutrits, num_layers, params)
 
     backend = SimulatorBackend()
     results = backend.run_circuit(circuits)
@@ -57,6 +57,12 @@ def run_smoke(path: str = None):
             print(f"circuit[{i}] statevector norm: {np.linalg.norm(r.data) if hasattr(r, 'data') else 'N/A'}")
         except Exception:
             print(f"circuit[{i}] result: {r}")
+
+    from tools.resource_mapper import estimate_resources
+
+    num_qubits_expected = a8.shape[1] * 2
+    num_qubits, depth, ansatz_scale = estimate_resources(a8.shape[1])
+    assert num_qubits == num_qubits_expected, f"Expected {num_qubits_expected} qubits, but got {num_qubits}"
 
     return results
 
