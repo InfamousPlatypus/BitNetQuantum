@@ -11,6 +11,7 @@ The quantum backend is used in step 3 to accelerate the final layer.
 """
 import numpy as np
 import os
+import re
 import sys
 
 # Add parent directory to path for imports
@@ -42,6 +43,47 @@ def get_simple_tokenizer():
         return ' '.join([id_to_token.get(i, '<unk>') for i in ids])
     
     return encode, decode, vocab
+
+
+def try_load_bitnet_tokenizer():
+    """Attempt to load the repository BitNet tokenizer if available."""
+    try:
+        from BitNet.gpu.tokenizer import Tokenizer as BitNetTokenizer  # type: ignore
+        tk_path = os.environ.get("BITNET_TOKENIZER_PATH")
+        if not tk_path:
+            repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+            candidate = os.path.join(repo_root, "BitNet", "gpu", "tokenizer.model")
+            if os.path.isfile(candidate):
+                tk_path = candidate
+        if tk_path and os.path.isfile(tk_path):
+            return BitNetTokenizer(tk_path)
+    except Exception:
+        return None
+    return None
+
+
+def a8_to_token_ids_from_a8(a8_row, num_tokens=4):
+    """Convert an A8 ternary row into a small list of integer ids via base-3 chunking."""
+    arr = np.asarray(a8_row, dtype=int).ravel()
+    L = arr.size
+    num_tokens = max(1, min(8, int(num_tokens)))
+    chunk_size = (L + num_tokens - 1) // num_tokens
+    tids = []
+    for i in range(num_tokens):
+        start = i * chunk_size
+        end = min(L, start + chunk_size)
+        chunk = arr[start:end]
+        if chunk.size == 0:
+            digits = np.zeros(chunk_size, dtype=int)
+        else:
+            digits = (chunk + 1).astype(int)
+            if digits.size < chunk_size:
+                digits = np.concatenate([digits, np.zeros(chunk_size - digits.size, dtype=int)])
+        tid = 0
+        for d in digits:
+            tid = tid * 3 + int(d)
+        tids.append(int(tid))
+    return tids
 
 
 def run_text_generation(prompt: str = "hello quantum"):
@@ -176,18 +218,82 @@ def run_text_generation(prompt: str = "hello quantum"):
     logger.info("QUANTUM BACKEND PROCESSING COMPLETE")
     logger.info("="*60)
     
-    # Step 4: Convert quantum output to token
+    # Step 4: Convert quantum output to token(s)
     logger.info("\n[STEP 4: OUTPUT DECODING]")
     logger.info(f"Quantum output value: {quantum_output}")
-    
-    # Map quantum output to token ID
-    # In a real system, this would be more sophisticated
-    output_token_id = abs(quantum_output) % len(vocab)
-    logger.info(f"Mapped to token ID: {output_token_id}")
-    
-    # Step 5: Detokenization
-    logger.info("\n[STEP 5: DETOKENIZATION]")
-    output_text = decode([output_token_id])
+
+    # Create token ids from A8 vector (multi-token) and map into tokenizer vocab if available
+    bitnet_tok = try_load_bitnet_tokenizer()
+    num_tokens = 4
+    token_ids = a8_to_token_ids_from_a8(a8_vector[0], num_tokens=num_tokens)
+    logger.info(f"Raw token ids from A8 (pre-mapping): {token_ids}")
+
+    # If we have a BitNet tokenizer, map into printable vocab ids
+    if bitnet_tok is not None:
+        try:
+            n_words = int(getattr(bitnet_tok, 'n_words', 0) or 0)
+            printable_ids = []
+            if n_words > 0:
+                limit = min(n_words, 100000)
+                for i in range(limit):
+                    try:
+                        s = bitnet_tok.decode([i])
+                    except Exception:
+                        continue
+                    s_stripped = s.strip()
+                    if s_stripped and re.search(r"[A-Za-z0-9]", s_stripped) and len(s_stripped) <= 16:
+                        printable_ids.append(i)
+                if not printable_ids:
+                    printable_ids = [i for i in range(min(256, n_words))]
+            if printable_ids:
+                mapped = [printable_ids[int(tid) % len(printable_ids)] for tid in token_ids]
+            elif n_words > 0:
+                mapped = [int(tid) % n_words for tid in token_ids]
+            else:
+                mapped = token_ids
+            logger.info(f"Mapped token ids into vocab ids: {mapped}")
+            # Decode mapped ids to text
+            try:
+                decoded = bitnet_tok.decode(mapped)
+            except Exception:
+                # decode each individually and join
+                parts = []
+                for mid in mapped:
+                    try:
+                        parts.append(bitnet_tok.decode([mid]))
+                    except Exception:
+                        parts.append('<unk>')
+                decoded = ' '.join(parts)
+            # If result lacks alphanumeric, try per-token neighbor probing
+            if not re.search(r"[A-Za-z0-9]", decoded or "") and printable_ids:
+                candidate_ids = []
+                for tid in token_ids:
+                    base = int(tid) % len(printable_ids)
+                    found = None
+                    for off in range(min(500, len(printable_ids))):
+                        cand = printable_ids[(base + off) % len(printable_ids)]
+                        try:
+                            s = bitnet_tok.decode([cand])
+                            if re.search(r"[A-Za-z0-9]", s):
+                                found = cand
+                                break
+                        except Exception:
+                            continue
+                    if found is None:
+                        found = printable_ids[base]
+                    candidate_ids.append(found)
+                try:
+                    decoded = bitnet_tok.decode(candidate_ids)
+                except Exception:
+                    pass
+            output_text = decoded
+        except Exception as e:
+            logger.exception("Failed to map using BitNet tokenizer: %s", e)
+            output_text = decode([abs(quantum_output) % len(vocab)])
+    else:
+        # fallback to simple decoder
+        output_text = decode([abs(quantum_output) % len(vocab)])
+
     logger.info(f"Generated text: '{output_text}'")
     
     logger.info("\n" + "="*60)
