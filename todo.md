@@ -15,10 +15,11 @@ This file lists remaining work, prioritized, with exact file targets and quick c
    - Verify: sample A8 → circuits; run on `SimulatorBackend` and check expected outputs.
    - Est: 2–4 hours.
 
-3. End-to-end smoke test (small, reproducible)
+3. End-to-end smoke test (small, reproducible) - IN PROGRESS
    - Files: `tools/run_smoke_quantum.py` (exists) — expand to exercise encoder + backend + measurable metric.
    - Deliverable: one-command smoke that prints A8, circuit summary, and results.
    - Verify: `tools/run_smoke_quantum.py` returns stable output.
+   - Notes: Integrated tokenizer and decoding. Uses `.env` for configuration (BITNET_PATH, SHOW_CIRCUIT).
    - Est: 1–2 hours.
 
 ## Medium priority — robustness & reproducibility
@@ -51,7 +52,7 @@ This file lists remaining work, prioritized, with exact file targets and quick c
    - Est: 8–24 hours (research + tuning).
 
 9. Production BitNet forward
-   - Files: `classical_backbone/bitnet_loader.py` (if integrating GGUF via llama_cpp) or adapter to local BitNet clone
+   - Files: `classical_backbone/bitnet_loader.py` (if integrating via local BitNet clone)
    - Deliverable: high-performance forward or wrapper to trusted runtime
    - Est: depends on approach (4–40 hours).
 
@@ -73,4 +74,4 @@ This file lists remaining work, prioritized, with exact file targets and quick c
 
 ## Notes / assumptions
 - We simulate on Aer by default. Hardware adapters are optional; credentials must be supplied via env (`IBM_API_KEY`, `IBM_INSTANCE`, `IBM_BACKEND`) and not committed.
-- BitNet GGUF wrapper provides `get_A8`; quantization strategy is configurable via `BitNetConfig`.
+- BitNet wrapper provides `get_A8`; quantization strategy is configurable via `BitNetConfig`.

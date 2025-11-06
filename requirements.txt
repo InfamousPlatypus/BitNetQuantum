@@ -10,6 +10,8 @@ python-dotenv
 # Add transformers for text generation/tokenization
 transformers>=4.30.0
 sentencepiece>=0.1.99
+llama-cpp-python>=0.2.11
+gguf>=0.1.0
 
 # Notes:
 # - Qiskit >=2.0 ensures compatibility with latest quantum backends

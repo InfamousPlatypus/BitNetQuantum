@@ -1,0 +1,2 @@
+# This document is designed to assist AI agents and ensure alignment to the goal.
+## Full end goal, run the Bitnet tokenizer, send the tokens to a quantum computer (or simulator), then have the bitnet model run on that.

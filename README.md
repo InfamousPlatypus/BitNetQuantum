@@ -90,8 +90,10 @@ All run-time variables, hardware settings, and pathing are controlled by a centr
 
 File	Purpose	Key Parameters
 config.json	Central configuration for hardware and training settings.	target_qpu_backend (e.g., 'simulator', 'ibm_q_lima', etc.), qnn_learning_rate, pqc_num_layers, bitnet_weights_path, poc_dataset_path
+.env	Environment variables for local development.	`BITNET_PATH`: Path to the BitNet model directory.
+`SHOW_CIRCUIT`: Set to `true` to print the quantum circuit during execution.
 
-Export to Sheets
+
 🚀 Execution Guide
 Step 1: Initialize Classical Backbone
 The classical model must be prepared first to generate the A8 feature vectors.
@@ -145,15 +147,18 @@ To validate the full pipeline locally (BitNet -> A8 -> encoder -> PQC -> simulat
 PowerShell:
 
 ```powershell
-$env:PYTHONPATH=(Get-Location).Path; .\.venv\Scripts\python.exe tools\run_smoke_quantum.py
+# Set the BITNET_PATH in your .env file to point to the BitNet directory
+# Run the smoke test with a prompt
+.\.venv\Scripts\python.exe tools\run_smoke_quantum.py "hello quantum"
 ```
 
 Notes:
-- The script will attempt to load BitNet via `load_bitnet_weights`. If no model is found it falls back to a deterministic sample A8 vector.
+- The script will attempt to load the BitNet model from the `BitNet` directory.
 - The `BitNetConfig` in `classical_backbone/bitnet_loader.py` controls quantization behavior (method, threshold, per-row vs global). You can modify defaults or pass a config programmatically when calling `load_bitnet_weights`.
-- Environment variables that influence behavior:
+- Environment variables that influence behavior (can be set in a `.env` file):
+  - `BITNET_PATH` - path to the `BitNet` model directory.
+  - `SHOW_CIRCUIT` - set to `true` to print the quantum circuit.
   - `BITNET_A8_THRESHOLD` and `BITNET_A8_EPS` — numerical thresholds used in fallback projections.
-  - `BITNET_GGUF_SEED` — override file-hash-derived seed for deterministic fallback behavior.
   - `BITNET_LOG_LEVEL` — set to DEBUG/INFO to increase logging verbosity.
 
 Hardware adapters and next steps
