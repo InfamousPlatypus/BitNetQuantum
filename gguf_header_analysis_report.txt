@@ -1,0 +1,12 @@
+Header analysis for tensor: blk.0.ffn_down.weight
+Nibble counts: {0: 2402, 1: 3293, 2: 2497, 3: 0}
+float_le*2^-8: score=10.100, finite=64, reasonable=10, median_abs=2.028300e-01
+float_le: score=9.100, finite=64, reasonable=9, median_abs=5.192448e+01
+float_le*2^-7: score=9.100, finite=64, reasonable=9, median_abs=4.056600e-01
+float_le*2^-6: score=9.100, finite=64, reasonable=9, median_abs=8.113200e-01
+float_le*2^-5: score=9.100, finite=64, reasonable=9, median_abs=1.622640e+00
+float_le*2^-4: score=9.100, finite=64, reasonable=9, median_abs=3.245280e+00
+float_le*2^-3: score=9.100, finite=64, reasonable=9, median_abs=6.490560e+00
+float_le*2^-2: score=9.100, finite=64, reasonable=9, median_abs=1.298112e+01
+float_le*2^-1: score=9.100, finite=64, reasonable=9, median_abs=2.596224e+01
+float_le*2^0: score=9.100, finite=64, reasonable=9, median_abs=5.192448e+01

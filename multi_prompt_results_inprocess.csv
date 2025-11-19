@@ -1,0 +1,9 @@
+prompt,num_tokens,final_output
+"Goodbye",4,"the the the the"
+"What is Quantum?",4,"the the the the"
+"Hello",4,"the the the the"
+"Hello",8,"the the the the the the the the"
+"Hello",12,"the the the the the the the the"
+"Tell me a short summary of quantum computing",4,"the the the the"
+"Tell me a short summary of quantum computing",8,"for the the the the the the the"
+"Tell me a short summary of quantum computing",12,"and the the the the the the the"
